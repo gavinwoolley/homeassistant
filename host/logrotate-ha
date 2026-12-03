@@ -1,0 +1,22 @@
+/home/homeassistant/.homeassistant/nginx/logs/*.log {
+	daily
+	rotate 7
+	maxsize 100M
+	compress
+	delaycompress
+	missingok
+	notifempty
+	copytruncate
+}
+
+/home/homeassistant/.homeassistant/mosquitto/log/*.log {
+	su root root
+	daily
+	rotate 7
+	maxsize 100M
+	compress
+	delaycompress
+	missingok
+	notifempty
+	copytruncate
+}

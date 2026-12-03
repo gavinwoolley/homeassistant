@@ -1,0 +1,81 @@
+christmas:
+  card-mod-theme: christmas
+  card-mod-root: |
+    :host::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0.7;
+      background-image:
+        radial-gradient(circle at 20px 30px, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 110px 140px, #fff 1px, transparent 2px),
+        radial-gradient(circle at 170px 70px, #fff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 60px 210px, #fff 2px, transparent 3px),
+        radial-gradient(circle at 240px 40px, #fff 2.5px, transparent 3.5px),
+        radial-gradient(circle at 280px 250px, #fff 2px, transparent 3px),
+        radial-gradient(circle at 90px 330px, #fff 3px, transparent 4px),
+        radial-gradient(circle at 330px 120px, #fff 3.5px, transparent 4.5px),
+        radial-gradient(circle at 380px 380px, #fff 3px, transparent 4px);
+      background-size:
+        200px 200px, 200px 200px, 200px 200px,
+        300px 300px, 300px 300px, 300px 300px,
+        420px 420px, 420px 420px, 420px 420px;
+      animation: xmas-snow 24s linear infinite;
+    }
+    :host::after {
+      content: "🦌🦌🦌🎅🛷";
+      position: fixed;
+      top: 64px;
+      left: 0;
+      font-size: 34px;
+      letter-spacing: -4px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      filter: drop-shadow(0 0 6px rgba(255, 213, 79, 0.6));
+      animation: xmas-sleigh 45s linear infinite;
+    }
+    @keyframes xmas-snow {
+      from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+      to { background-position: 0 200px, 0 200px, 0 200px, 0 300px, 0 300px, 0 300px, 0 420px, 0 420px, 0 420px; }
+    }
+    @keyframes xmas-sleigh {
+      0% { transform: translateX(105vw) translateY(0); }
+      10% { transform: translateX(75vw) translateY(-8px); }
+      20% { transform: translateX(45vw) translateY(4px); }
+      30% { transform: translateX(15vw) translateY(-6px); }
+      40% { transform: translateX(-30vw) translateY(0); }
+      100% { transform: translateX(-30vw) translateY(0); }
+    }
+  modes:
+    dark:
+      # Accent and brand colours
+      accent-color: "#E45E65"
+      dark-primary-color: "var(--accent-color)"
+      light-primary-color: "var(--accent-color)"
+      paper-card-header-color: "var(--accent-color)"
+      label-badge-red: "var(--accent-color)"
+      google-red-500: "#E45E65"
+      google-green-500: "#39E949"
+      # Sidebar
+      app-header-background-color: "#2d2c2c"
+      app-header-text-color: "#FFFFFF"
+      app-header-icon-color: "#FFFFFF"
+      sidebar-background-color: "#2d2c2c"
+      sidebar-selected-background-color: "#2d2c2c"
+      sidebar-icon-color: "#FFFFFF"
+      sidebar-text-color: "#FFFFFF"
+      sidebar-selected-icon-color: "#FFFFFF"
+      sidebar-selected-text-color: "#FFFFFF"
+      # Backgrounds
+      primary-background-color: "#000000"
+      secondary-background-color: "#383C45"
+      card-background-color: "#0d0d0d"
+      paper-dialog-background-color: "#0d0d0d"
+      paper-item-selected_-_background-color: "#000000"
+      table-row-background-color: "#353840"
+      table-row-alternative-background-color: "#3E424B"
+      # Card appearance
+      ha-card-border-radius: "20px"

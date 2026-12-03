@@ -1,0 +1,34 @@
+name: $(Major).$(Minor).$(Patch)
+
+trigger:
+  branches:
+    include:
+    - master
+  paths:
+    include:
+    - host/*
+    - azure-pipelines-housekeeping.yml
+
+schedules:
+- cron: "0 3 * * 0"
+  displayName: Weekly host housekeeping
+  branches:
+    include:
+    - master
+  always: true
+
+pool:
+  name: Local Ubuntu
+
+variables:
+- name: Major
+  value: 1
+- name: Minor
+  value: 0
+- name: Patch
+  value: $[counter(format('{0}.{1}', variables['Major'], variables['Minor']), 0)]
+
+steps:
+- bash: bash host/housekeeping.sh
+  displayName: 'Host housekeeping (journald cap, logrotate, docker/pip prune)'
+  workingDirectory: $(Build.SourcesDirectory)
