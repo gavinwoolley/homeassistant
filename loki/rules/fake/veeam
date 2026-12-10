@@ -1,0 +1,57 @@
+groups:
+  - name: veeam
+    interval: 1m
+    rules:
+      - record: veeam:job_finished:count1m
+        expr: |
+          sum by (instance, result) (
+            count_over_time(
+              {job="windows-eventlog", channel="Veeam Agent"}
+                | json event_id="event_id", message="message"
+                | event_id=~"190|191"
+                | line_format "{{.message}}"
+                | regexp "finished with (?P<result>[A-Za-z]+)"
+              [1m] offset 30s
+            )
+          )
+
+      - record: veeam:job_last_start_timestamp_seconds
+        expr: |
+          max by (instance) (
+            max_over_time(
+              {job="windows-eventlog", channel="Veeam Agent"}
+                | json event_id="event_id"
+                | event_id="110"
+                | label_format ts=`{{ __timestamp__ | unixEpoch }}`
+                | unwrap ts
+              [4d]
+            )
+          )
+
+      - record: veeam:job_last_finish_timestamp_seconds
+        expr: |
+          max by (instance, result) (
+            max_over_time(
+              {job="windows-eventlog", channel="Veeam Agent"}
+                | json event_id="event_id", message="message"
+                | event_id=~"190|191"
+                | line_format "{{.message}}"
+                | regexp "finished with (?P<result>[A-Za-z]+)"
+                | label_format ts=`{{ __timestamp__ | unixEpoch }}`
+                | unwrap ts
+              [4d]
+            )
+          )
+
+      - record: veeam:job_last_processed_bytes
+        expr: |
+          max by (instance) (
+            last_over_time(
+              {job="veeam-joblog"}
+                | regexp "has been completed, status: '(?P<status>[A-Za-z]+)', '(?P<bytes>[0-9,]+)' of"
+                | status=~"Success|Warning"
+                | label_format bytes=`{{ .bytes | replace "," "" }}`
+                | unwrap bytes
+              [4d]
+            )
+          )

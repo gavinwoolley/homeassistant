@@ -1,0 +1,95 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: C:\ProgramData\promtail\positions.yaml
+
+clients:
+  - url: http://10.0.0.10:3100/loki/api/v1/push
+    external_labels:
+      instance: __INSTANCE__
+
+scrape_configs:
+  # veeam-begin
+  - job_name: veeam
+    windows_events:
+      eventlog_name: Veeam Agent
+      xpath_query: "*"
+      use_incoming_timestamp: true
+      bookmark_path: C:\ProgramData\promtail\bookmark-veeam.xml
+      exclude_event_data: true
+      exclude_user_data: true
+      labels:
+        job: windows-eventlog
+    pipeline_stages:
+      - json:
+          expressions:
+            source: source
+            level: levelText
+            keywords: keywords
+      - labels:
+          source:
+          level:
+          keywords:
+
+  - job_name: veeam-joblog
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: veeam-joblog
+          __path__: C:\ProgramData\Veeam\Endpoint\*\Job.*.Backup.log
+    pipeline_stages:
+      - match:
+          selector: '{job="veeam-joblog"} !~ "Task session .* has been completed"'
+          action: drop
+          drop_counter_reason: veeam_joblog_noise
+      - regex:
+          expression: '^\[(?P<ts>\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2})\]'
+      - timestamp:
+          source: ts
+          format: '02.01.2006 15:04:05'
+          location: Europe/London
+  # veeam-end
+
+  - job_name: system
+    windows_events:
+      eventlog_name: System
+      xpath_query: "*[System[(Level=1 or Level=2 or Level=3)]]"
+      use_incoming_timestamp: true
+      bookmark_path: C:\ProgramData\promtail\bookmark-system.xml
+      exclude_event_data: true
+      exclude_user_data: true
+      labels:
+        job: windows-eventlog
+    pipeline_stages:
+      - json:
+          expressions:
+            source: source
+            level: levelText
+            keywords: keywords
+      - labels:
+          source:
+          level:
+          keywords:
+
+  - job_name: application
+    windows_events:
+      eventlog_name: Application
+      xpath_query: "*[System[(Level=1 or Level=2 or Level=3)]]"
+      use_incoming_timestamp: true
+      bookmark_path: C:\ProgramData\promtail\bookmark-application.xml
+      exclude_event_data: true
+      exclude_user_data: true
+      labels:
+        job: windows-eventlog
+    pipeline_stages:
+      - json:
+          expressions:
+            source: source
+            level: levelText
+            keywords: keywords
+      - labels:
+          source:
+          level:
+          keywords:

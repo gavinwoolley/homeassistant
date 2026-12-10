@@ -1,0 +1,39 @@
+modules:
+  http_2xx:
+    prober: http
+    timeout: 10s
+    http:
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: []
+      follow_redirects: true
+      tls_config:
+        insecure_skip_verify: true
+
+  http_401:
+    prober: http
+    timeout: 10s
+    http:
+      valid_status_codes: [401, 200]
+      follow_redirects: true
+      tls_config:
+        insecure_skip_verify: true
+
+  tcp_connect:
+    prober: tcp
+    timeout: 10s
+
+  icmp:
+    prober: icmp
+    timeout: 10s
+
+  dns_adguard:
+    prober: dns
+    timeout: 5s
+    dns:
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      query_name: google.com
+      query_type: A
+      valid_rcodes: [NOERROR]
+      validate_answer_rrs:
+        fail_if_not_matches_regexp: [".*\tIN\tA\t.*"]

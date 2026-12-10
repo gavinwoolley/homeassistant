@@ -1,0 +1,64 @@
+# Veeam Agent backup results. veeam:* series are written into Mimir by the Loki
+# ruler (loki/rules/fake/veeam) from the "Veeam Agent" event log and Veeam job
+# logs that Promtail ships from each Windows host.
+namespace: veeam
+groups:
+  - name: veeam-backup
+    rules:
+      - alert: VeeamBackupFailed
+        expr: sum by (instance) (sum_over_time(veeam:job_finished:count1m{result="Failed"}[1h])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Veeam backup failed on {{ $labels.instance }}"
+          description: "The Veeam Agent backup job on {{ $labels.instance }} finished with Failed after all retries."
+          runbook_url: "https://dev.azure.com/example/Home/_git/HomeAssistant?path=/mimir/README.md&version=GBmaster&_a=preview&anchor=veeambackupfailed"
+
+      # A 2h look-back held for the "for" duration = no good result for roughly
+      # window + for. Daily jobs: ~26h. server3 runs Sat/Sun only: ~7d.
+      - alert: VeeamNoRecentBackup
+        expr: |
+          max by (instance) (up{job="windows", instance=~"server1|server2"})
+          unless on (instance)
+          (sum by (instance) (sum_over_time(veeam:job_finished:count1m{result=~"Success|Warning"}[2h])) > 0)
+        for: 24h
+        labels:
+          severity: critical
+          schedule: daily
+        annotations:
+          summary: "No successful Veeam backup on {{ $labels.instance }} for over a day"
+          description: "No Veeam Agent job on {{ $labels.instance }} has finished with Success or Warning in the last ~26 hours."
+          runbook_url: "https://dev.azure.com/example/Home/_git/HomeAssistant?path=/mimir/README.md&version=GBmaster&_a=preview&anchor=veeamnorecentbackup"
+
+      - alert: VeeamNoRecentBackup
+        expr: |
+          max by (instance) (up{job="windows", instance="server3"})
+          unless on (instance)
+          (sum by (instance) (sum_over_time(veeam:job_finished:count1m{result=~"Success|Warning"}[2h])) > 0)
+        for: 7d
+        labels:
+          severity: critical
+          schedule: weekend
+        annotations:
+          summary: "No successful Veeam backup on {{ $labels.instance }} for over a week"
+          description: "No Veeam Agent job on {{ $labels.instance }} has finished with Success or Warning in the last ~7 days."
+          runbook_url: "https://dev.azure.com/example/Home/_git/HomeAssistant?path=/mimir/README.md&version=GBmaster&_a=preview&anchor=veeamnorecentbackup"
+
+      - alert: VeeamBackupStuck
+        expr: |
+          (time() - max by (instance) (max_over_time(veeam:job_last_start_timestamp_seconds[30d]))) > 48 * 3600
+          and on (instance)
+          (
+            max by (instance) (max_over_time(veeam:job_last_start_timestamp_seconds[30d]))
+              > max by (instance) (max_over_time(veeam:job_last_finish_timestamp_seconds[30d]))
+            or
+            max by (instance) (max_over_time(veeam:job_last_start_timestamp_seconds[30d]))
+              unless on (instance) max by (instance) (max_over_time(veeam:job_last_finish_timestamp_seconds[30d]))
+          )
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Veeam backup on {{ $labels.instance }} has been running for over 48 hours"
+          description: "The Veeam Agent job on {{ $labels.instance }} started {{ $value | humanizeDuration }} ago and has not finished."
+          runbook_url: "https://dev.azure.com/example/Home/_git/HomeAssistant?path=/mimir/README.md&version=GBmaster&_a=preview&anchor=veeambackupstuck"
